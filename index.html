@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متتبع السعرات والالتزام بالدايت</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-row: #0f172a;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.14);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.14);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); padding: 20px 14px 60px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; padding: 20px; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--border); border-radius: 16px; }
+        header h1 { font-size: 1.7rem; font-weight: 800; margin-bottom: 6px; color: #60a5fa; }
+        header p { color: var(--text-muted); font-size: 0.95rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+        .stat-card .label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-card .value { font-size: 1.5rem; font-weight: 800; }
+        .stat-card.green .value { color: var(--success); }
+        .stat-card.red .value { color: var(--danger); }
+        .stat-card.blue .value { color: #60a5fa; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; background-color: var(--bg-card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 14px; margin-bottom: 24px; }
+        .target-box { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+        .target-box input { width: 95px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-weight: 700; text-align: center; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-tool { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-main); color: var(--text-main); font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-tool:hover { border-color: var(--primary); color: #60a5fa; }
+        .btn-tool.danger:hover { border-color: var(--danger); color: var(--danger); }
+        .week-card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 20px; overflow: hidden; }
+        .week-header { padding: 16px 20px; background-color: rgba(15, 23, 42, 0.6); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+        .week-title { font-size: 1.15rem; font-weight: 800; color: #f1f5f9; }
+        .week-dates { font-size: 0.85rem; color: var(--text-muted); font-weight: 400; margin-right: 8px; }
+        .week-summary { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.9rem; }
+        .badge { background-color: var(--bg-main); border: 1px solid var(--border); padding: 5px 12px; border-radius: 8px; font-weight: 700; }
+        .badge span { color: #60a5fa; }
+        .days-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .day-row { display: grid; grid-template-columns: 1.4fr 1.2fr 1.2fr; align-items: center; gap: 12px; padding: 10px 14px; background-color: var(--bg-row); border: 1px solid var(--border); border-radius: 12px; transition: 0.2s ease; }
+        .day-row.status-pass { background-color: var(--success-bg); border-color: rgba(16, 185, 129, 0.5); }
+        .day-row.status-fail { background-color: var(--danger-bg); border-color: rgba(239, 68, 68, 0.5); }
+        .day-row.today { box-shadow: 0 0 0 2px #3b82f6; }
+        .day-info { display: flex; flex-direction: column; }
+        .day-name { font-weight: 700; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; }
+        .today-tag { font-size: 0.7rem; background-color: var(--primary); color: white; padding: 1px 7px; border-radius: 99px; }
+        .day-date { font-size: 0.82rem; color: var(--text-muted); }
+        .cal-input-wrap { display: flex; align-items: center; gap: 6px; }
+        .cal-input { width: 100%; max-width: 130px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-card); color: var(--text-main); font-size: 1rem; font-weight: 700; text-align: center; outline: none; }
+        .cal-input:focus { border-color: var(--primary); }
+        .unit { font-size: 0.8rem; color: var(--text-muted); }
+        .status-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+        .btn-status { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg-card); color: var(--text-muted); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.15s; display: flex; align-items: center; gap: 4px; }
+        .btn-status.pass:hover, .btn-status.pass.active { background-color: var(--success); border-color: var(--success); color: #ffffff; }
+        .btn-status.fail:hover, .btn-status.fail.active { background-color: var(--danger); border-color: var(--danger); color: #ffffff; }
+        @media (max-width: 640px) {
+            .day-row { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .status-buttons { grid-column: span 2; justify-content: stretch; }
+            .btn-status { flex: 1; justify-content: center; }
+            .cal-input-wrap { justify-content: flex-end; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🔥 متتبع السعرات والالتزام بالدايت</h1>
+        <p>الخطة الكاملة من 28/11/2026 وحتى 1/2/2027 (66 يوماً)</p>
+    </header>
+    <div class="stats-grid">
+        <div class="stat-card blue"><div class="label">نسبة الالتزام الكلية</div><div class="value" id="overall-rate">0%</div></div>
+        <div class="stat-card green"><div class="label">أيام الالتزام (صح)</div><div class="value" id="total-pass">0</div></div>
+        <div class="stat-card red"><div class="label">أيام التخريب (غلط)</div><div class="value" id="total-fail">0</div></div>
+        <div class="stat-card"><div class="label">إجمالي السعرات المسجلة</div><div class="value" id="grand-total-cal">0</div></div>
+    </div>
+    <div class="toolbar">
+        <div class="target-box">
+            <label for="daily-target">هدف السعرات اليومي:</label>
+            <input type="number" id="daily-target" placeholder="مثلاً 2000" min="0">
+            <span class="unit">سعرة</span>
+        </div>
+        <div class="actions">
+            <button class="btn-tool" onclick="exportData()">📥 حفظ نسخة (JSON)</button>
+            <button class="btn-tool" onclick="document.getElementById('import-file').click()">📤 استعادة نسخة</button>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+            <button class="btn-tool danger" onclick="resetAll()">🗑️ مسح الكل</button>
+        </div>
+    </div>
+    <div id="weeks-container"></div>
+</div>
+<script>
+    const STORAGE_KEY = 'diet_tracker_2026_2027_v1';
+    const TARGET_KEY = 'diet_target_cal_v1';
+    const START_DATE = new Date(2026, 10, 28);
+    const END_DATE = new Date(2027, 1, 1);
+    const arabicDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    let trackerData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    const targetInput = document.getElementById('daily-target');
+    targetInput.value = localStorage.getItem(TARGET_KEY) || '';
+    targetInput.addEventListener('input', () => localStorage.setItem(TARGET_KEY, targetInput.value));
+
+    function formatDateKey(date) {
+        const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, '0'), d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+    function formatDateDisplay(date) { return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`; }
+    function generateDays() {
+        const days = [];
+        let current = new Date(START_DATE);
+        while (current <= END_DATE) { days.push(new Date(current)); current.setDate(current.getDate() + 1); }
+        return days;
+    }
+    function groupIntoWeeks(days) {
+        const weeks = [];
+        for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
+        return weeks;
+    }
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(trackerData));
+        updateAllStats();
+    }
+    function setCalories(dateKey, value) {
+        if (!trackerData[dateKey]) trackerData[dateKey] = {};
+        trackerData[dateKey].calories = value === '' ? '' : Number(value);
+        saveData();
+    }
+    function toggleStatus(dateKey, status) {
+        if (!trackerData[dateKey]) trackerData[dateKey] = {};
+        trackerData[dateKey].status = trackerData[dateKey].status === status ? null : status;
+        saveData();
+        renderRowStyle(dateKey);
+    }
+    function renderRowStyle(dateKey) {
+        const row = document.getElementById(`row-${dateKey}`);
+        if (!row) return;
+        const status = trackerData[dateKey]?.status;
+        row.classList.remove('status-pass', 'status-fail');
+        row.querySelector('.btn-status.pass').classList.remove('active');
+        row.querySelector('.btn-status.fail').classList.remove('active');
+        if (status === 'pass') {
+            row.classList.add('status-pass');
+            row.querySelector('.btn-status.pass').classList.add('active');
+        } else if (status === 'fail') {
+            row.classList.add('status-fail');
+            row.querySelector('.btn-status.fail').classList.add('active');
+        }
+    }
+    function updateAllStats() {
+        let totalPass = 0, totalFail = 0, grandTotalCal = 0;
+        const weeks = groupIntoWeeks(generateDays());
+        weeks.forEach((weekDays, wIndex) => {
+            let weekCal = 0, loggedDaysInWeek = 0, weekPass = 0;
+            weekDays.forEach(day => {
+                const entry = trackerData[formatDateKey(day)];
+                if (entry) {
+                    if (entry.calories !== '' && entry.calories !== undefined && !isNaN(entry.calories)) {
+                        weekCal += Number(entry.calories);
+                        grandTotalCal += Number(entry.calories);
+                        loggedDaysInWeek++;
+                    }
+                    if (entry.status === 'pass') { totalPass++; weekPass++; }
+                    else if (entry.status === 'fail') totalFail++;
+                }
+            });
+            const avgCal = loggedDaysInWeek > 0 ? Math.round(weekCal / loggedDaysInWeek) : 0;
+            const weekSumEl = document.getElementById(`week-sum-${wIndex}`);
+            const weekAvgEl = document.getElementById(`week-avg-${wIndex}`);
+            const weekPassEl = document.getElementById(`week-pass-${wIndex}`);
+            if (weekSumEl) weekSumEl.textContent = weekCal.toLocaleString();
+            if (weekAvgEl) weekAvgEl.textContent = avgCal.toLocaleString();
+            if (weekPassEl) weekPassEl.textContent = `${weekPass}/${weekDays.length}`;
+        });
+        const totalEvaluated = totalPass + totalFail;
+        const rate = totalEvaluated > 0 ? Math.round((totalPass / totalEvaluated) * 100) : 0;
+        document.getElementById('overall-rate').textContent = `${rate}%`;
+        document.getElementById('total-pass').textContent = totalPass;
+        document.getElementById('total-fail').textContent = totalFail;
+        document.getElementById('grand-total-cal').textContent = grandTotalCal.toLocaleString();
+    }
+    function renderApp() {
+        const container = document.getElementById('weeks-container');
+        container.innerHTML = '';
+        const weeks = groupIntoWeeks(generateDays());
+        const todayKey = formatDateKey(new Date());
+        weeks.forEach((weekDays, wIndex) => {
+            const firstDayStr = formatDateDisplay(weekDays[0]);
+            const lastDayStr = formatDateDisplay(weekDays[weekDays.length - 1]);
+            const weekCard = document.createElement('div');
+            weekCard.className = 'week-card';
+            let daysHTML = '';
+            weekDays.forEach(day => {
+                const key = formatDateKey(day), dayName = arabicDays[day.getDay()], dateDisplay = formatDateDisplay(day);
+                const entry = trackerData[key] || {};
+                const calVal = entry.calories !== undefined ? entry.calories : '';
+                const statusClass = entry.status === 'pass' ? 'status-pass' : (entry.status === 'fail' ? 'status-fail' : '');
+                const isToday = key === todayKey ? 'today' : '';
+                daysHTML += `
+                    <div class="day-row ${statusClass} ${isToday}" id="row-${key}">
+                        <div class="day-info">
+                            <div class="day-name">${dayName}${isToday ? '<span class="today-tag">اليوم</span>' : ''}</div>
+                            <div class="day-date">${dateDisplay}</div>
+                        </div>
+                        <div class="cal-input-wrap">
+                            <input type="number" class="cal-input" placeholder="0" min="0" value="${calVal}" oninput="setCalories('${key}', this.value)">
+                            <span class="unit">سعرة</span>
+                        </div>
+                        <div class="status-buttons">
+                            <button class="btn-status pass ${entry.status === 'pass' ? 'active' : ''}" onclick="toggleStatus('${key}', 'pass')">✓ صح</button>
+                            <button class="btn-status fail ${entry.status === 'fail' ? 'active' : ''}" onclick="toggleStatus('${key}', 'fail')">✕ غلط</button>
+                        </div>
+                    </div>`;
+            });
+            weekCard.innerHTML = `
+                <div class="week-header">
+                    <div><span class="week-title">الأسبوع ${wIndex + 1}</span><span class="week-dates">(${firstDayStr} - ${lastDayStr})</span></div>
+                    <div class="week-summary">
+                        <div class="badge">مجموع الأسبوع: <span id="week-sum-${wIndex}">0</span> سعرة</div>
+                        <div class="badge">المتوسط: <span id="week-avg-${wIndex}">0</span></div>
+                        <div class="badge">الالتزام: <span id="week-pass-${wIndex}">0/${weekDays.length}</span></div>
+                    </div>
+                </div><div class="days-list">${daysHTML}</div>`;
+            container.appendChild(weekCard);
+        });
+        updateAllStats();
+    }
+    function exportData() {
+        const dataStr = JSON.stringify({ target: targetInput.value, days: trackerData }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `calories-backup-${formatDateKey(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (parsed.days) {
+                    trackerData = parsed.days;
+                    if (parsed.target !== undefined) {
+                        targetInput.value = parsed.target;
+                        localStorage.setItem(TARGET_KEY, parsed.target);
+                    }
+                } else trackerData = parsed;
+                saveData();
+                renderApp();
+                alert('تم استعادة البيانات بنجاح!');
+            } catch (err) {
+                alert('حدث خطأ أثناء قراءة الملف. تأكد أنه ملف صحيح.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+    function resetAll() {
+        if (confirm('هل أنت متأكد من مسح جميع السعرات والبيانات المسجلة؟')) {
+            trackerData = {};
+            saveData();
+            renderApp();
+        }
+    }
+    renderApp();
+</script>
+</body>
+</html>
